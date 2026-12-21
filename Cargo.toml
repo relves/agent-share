@@ -28,7 +28,7 @@ rust-version = "1.93"
 # Shared by the crates here, pinned once so versions stay in lockstep. This
 # block was originally sized for the vendored mesh, which took most of its
 # dependencies as `workspace = true`; the mesh now lives in
-# `fofoca-network/fofoca` and brings its own, so entries here that nothing
+# `relves/fofoca` and brings its own, so entries here that nothing
 # names any more can be pruned.
 [workspace.dependencies]
 # The gossip engine and its sibling crates, pinned by **rev** so this workspace
@@ -40,12 +40,12 @@ rust-version = "1.93"
 # a path dep to a sibling checkout needed no round trip. fofoca cuts tags
 # (vX.Y.Z); name the tag, never a raw rev, and keep it in step with
 # agent-gossip's.
-fofoca = { git = "https://github.com/fofoca-network/fofoca", rev = "1c844051c95e83773e6d41a8436206c28df070dc" }
-fofoca-protocol = { git = "https://github.com/fofoca-network/fofoca", rev = "1c844051c95e83773e6d41a8436206c28df070dc", default-features = false }
-fofoca-iroh-webrtc-transport = { git = "https://github.com/fofoca-network/fofoca", rev = "1c844051c95e83773e6d41a8436206c28df070dc" }
+fofoca = { git = "https://github.com/relves/fofoca", rev = "8d4acc046b11de21054e038c45772a585ad71fdc" }
+fofoca-protocol = { git = "https://github.com/relves/fofoca", rev = "8d4acc046b11de21054e038c45772a585ad71fdc", default-features = false }
+fofoca-iroh-webrtc-transport = { git = "https://github.com/relves/fofoca", rev = "8d4acc046b11de21054e038c45772a585ad71fdc" }
 # The content-addressed chunk store, a member of the same monorepo since
 # v0.6.0 (it grew up in this repo under crates/fofoca-chunks and moved).
-fofoca-chunks = { git = "https://github.com/fofoca-network/fofoca", rev = "1c844051c95e83773e6d41a8436206c28df070dc" }
+fofoca-chunks = { git = "https://github.com/relves/fofoca", rev = "8d4acc046b11de21054e038c45772a585ad71fdc" }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "io-util", "fs", "signal", "net", "process"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["raw_value"] }
@@ -55,9 +55,9 @@ anstream = "0.6"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "tracing-log"] }
 async-trait = "0.1.89"
-# NOTE: no `iroh` entry, and no `[patch.crates-io]` anywhere in this repo. The
-# iroh family is reached through `fofoca::iroh` / `fofoca_protocol::iroh_base`,
-# and `fofoca` owns which fork and revision that is. Declaring iroh here would
+# NOTE: no `iroh` entry. The iroh family is reached through `fofoca::iroh` /
+# `fofoca_protocol::iroh_base`; which fork it is comes from the
+# `[patch.crates-io]` at the end of this file. Declaring iroh here would
 # resolve the published crate alongside the engine's fork -- two `iroh` crates
 # in one graph, surfacing later as an E0308 on types that look identical. This
 # entry used to say 1.0.1 while every other manifest said 1.0.2; deleting the
@@ -127,3 +127,14 @@ codegen-units = 16
 # including the nested wasm-client workspace, which a manifest patch here
 # cannot reach — and the pre-commit hook guards that file against committing
 # the local section.
+
+# The iroh family, redirected to the relves/fofoca-iroh fork. A verbatim copy of
+# the `[patch.crates-io]` in relves/fofoca's root Cargo.toml: cargo honours a
+# patch only in a workspace root, so every consumer must restate it, and the two
+# copies must name the same rev. The nested wasm-client workspace carries a third copy. Forgetting it, or letting the revs
+# drift, puts two `iroh` crates in one graph and fails with E0308.
+[patch.crates-io]
+iroh = { git = "https://github.com/relves/fofoca-iroh", rev = "bc524f0aac8c71d6ae9ac45e3812bc72080536f1" }
+iroh-base = { git = "https://github.com/relves/fofoca-iroh", rev = "bc524f0aac8c71d6ae9ac45e3812bc72080536f1" }
+iroh-dns = { git = "https://github.com/relves/fofoca-iroh", rev = "bc524f0aac8c71d6ae9ac45e3812bc72080536f1" }
+iroh-relay = { git = "https://github.com/relves/fofoca-iroh", rev = "bc524f0aac8c71d6ae9ac45e3812bc72080536f1" }

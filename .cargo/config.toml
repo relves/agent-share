@@ -22,7 +22,7 @@ rustflags = ["--cfg", 'getrandom_backend="wasm_js"']
 runner = "wasm-bindgen-test-runner"
 
 # NOTE: to test in-progress fofoca work from the sibling checkout before a
-# rev bump, append a LOCAL TESTING [patch."https://github.com/fofoca-network/fofoca"]
+# rev bump, append a LOCAL TESTING [patch."https://github.com/relves/fofoca"]
 # table here (config-level patches reach both workspaces; manifest patches do
 # not cross the nested wasm-client boundary). The pre-commit hook in
 # .git/hooks rejects committing such a section or a lockfile resolved
